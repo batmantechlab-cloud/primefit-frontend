@@ -74,7 +74,7 @@ export default function StylistChat() {
           {turn.products?.length > 0 && <div className="stylist-products">{turn.products.map((product) => <a key={product.id} href={product.shopUrl} target="_blank" rel="sponsored nofollow noopener noreferrer">
             {product.image ? <img src={product.image} alt="" loading="lazy" /> : <span className="stylist-noimg" />}
             <span className="stylist-pname">{product.name}</span>
-            <span className="stylist-price"><strong>{formatPrice(product.price)}</strong>{product.discountPercent >= 10 && <em>−{product.discountPercent}%</em>}</span>
+            <span className="stylist-price">{product.priceHidden ? <em>See price</em> : <strong>{formatPrice(product.price)}</strong>}{product.discountPercent >= 10 && <em>−{product.discountPercent}%</em>}</span>
             <span className="stylist-store">Shop on {product.storeName} ↗</span>
           </a>)}</div>}
         </div>)}

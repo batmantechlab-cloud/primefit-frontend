@@ -52,7 +52,7 @@ export default function HomePage() {
         <p className="hero-intro reveal-up" style={{ animationDelay: '.45s' }}>No fashion knowledge needed. Tell us your age, height, build and skin tone. Our stylist picks the colours, fits and pieces that suit you.</p>
         <div className="hero-actions reveal-up" style={{ animationDelay: '.6s' }}>
           <Link className="button button-light" href="/my-style">Style me in 2 minutes <span>↗</span></Link>
-          <Link className="text-link text-link-light" href="/discover">Browse the edit <span>→</span></Link>
+          <Link className="text-link text-link-light" href="/match">Have a shirt? Find matching pants <span>→</span></Link>
         </div>
       </div>
       <div className="video-hero-foot reveal-up" style={{ animationDelay: '.9s' }}>
@@ -82,6 +82,14 @@ export default function HomePage() {
         <p>Buy straight from Levi's, Rare Rabbit, Jack & Jones and more, at their price, with their returns. We just help you choose.</p>
         <Link className="button button-light" href="/discover">Shop my edit <span>↗</span></Link>
       </Reveal>
+    </section>
+
+    <section className="section-wrap home-match" aria-labelledby="match-title">
+      <Reveal className="section-heading"><div><p className="eyebrow"><span className="eyebrow-line" /> OUTFIT MATCHER</p><h2 id="match-title">Got the shirt? <em>We'll find the pants.</em></h2></div><p className="section-aside">Pick what you own and its colour.<br />See what matches, under ₹999.</p></Reveal>
+      <div className="match-popular home-match-links">
+        {[['navy', 'shirt', 'Navy shirt'], ['white', 'shirt', 'White shirt'], ['black', 'shirt', 'Black shirt'], ['sky-blue', 'shirt', 'Sky blue shirt'], ['olive', 't-shirt', 'Olive t-shirt'], ['beige', 'trousers', 'Beige trousers'], ['grey', 'trousers', 'Grey trousers'], ['blue', 'jeans', 'Blue jeans']].map(([colour, item, label]) => <Link key={label} href={`/match/${colour}-${item}`}>{label} →</Link>)}
+      </div>
+      <Link className="button button-dark" href="/match">Match my outfit <span>↗</span></Link>
     </section>
 
     <section className="occasion-section section-wrap" aria-labelledby="occasion-title">

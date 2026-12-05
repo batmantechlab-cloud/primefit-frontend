@@ -81,14 +81,15 @@ export default function DiscoverProducts() {
 
     <div className="filter-bar" role="toolbar" aria-label="Filter products">
       <div className="filter-row">{OCCASIONS.map((item) => <button key={item.value} type="button" className={`filter-chip ${occasion === item.value ? 'active' : ''}`} onClick={() => setFilter('occasion', item.value)}>{item.label}</button>)}</div>
+      {meta.facets?.platforms?.length > 1 && <div className="filter-row store-row-filter" role="group" aria-label="Shop by store">
+        <span className="filter-label">Store</span>
+        <button type="button" aria-pressed={!platform} className={`filter-chip ${!platform ? 'active' : ''}`} onClick={() => setFilter('platform', '')}>All stores</button>
+        {meta.facets.platforms.map((store) => <button key={store.value} type="button" aria-pressed={platform === store.value} className={`filter-chip ${platform === store.value ? 'active' : ''}`} onClick={() => setFilter('platform', store.value)}>{store.label}</button>)}
+      </div>}
       <div className="filter-row secondary">
         <select aria-label="Category" value={category} onChange={(e) => setFilter('category', e.target.value)}>
           <option value="">All categories</option>
           {meta.facets?.categories?.map((value) => <option key={value} value={value}>{prettyCategory(value)}</option>)}
-        </select>
-        <select aria-label="Store" value={platform} onChange={(e) => setFilter('platform', e.target.value)}>
-          <option value="">All stores</option>
-          {meta.facets?.platforms?.map((store) => <option key={store.value} value={store.value}>{store.label}</option>)}
         </select>
         {!loading && <span className="result-count">{meta.total} {meta.total === 1 ? 'piece' : 'pieces'}{meta.personalised ? ', ranked for you' : ''}</span>}
       </div>

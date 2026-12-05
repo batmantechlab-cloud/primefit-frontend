@@ -139,6 +139,7 @@
 .product-details h2{font-size:13px;font-weight:500;line-height:1.45;margin:0 0 8px;color:#3c3e38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.9em}
 .product-price-row{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px;font-size:13px}
 .product-price-row strong{font-weight:700}
+.price-check{font-weight:600;color:#5d6532}
 .product-price-row s{font-size:11px;color:#9a9c93}
 .product-rating{margin-left:auto;font-size:10px;color:#5d6b58}
 .product-rating em{font-style:normal;color:#9a9c93}
@@ -600,3 +601,44 @@ textarea.text-input{resize:vertical;line-height:1.6}
 .alert-connect{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px 0}
 .connect-wa{background:#25d366;color:#fff}.connect-tg{background:#229ed9;color:#fff}
 @media(max-width:680px){.alert-row{grid-template-columns:1fr}}
+.forgot-link{align-self:flex-end;text-decoration:underline;text-underline-offset:3px}
+.colour-tile{padding:18px;text-transform:none}.colour-tile span{opacity:.75;color:inherit}.gallery-main .colour-tile{min-height:420px;border-radius:inherit}
+/* Outfit matcher */
+.match-page{max-width:1200px}
+.matcher{display:grid;gap:26px;margin-top:30px}
+.matcher-step{border:0;padding:0;margin:0;min-width:0}
+.matcher-step legend{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin-bottom:12px;padding:0}
+.matcher-step legend span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:11px}
+.matcher-wrap{flex-wrap:wrap;overflow:visible}
+.matcher .filter-chip{font-size:13px;padding:11px 18px;min-height:44px}
+.swatch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:10px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:7px;border:1px solid #dedfd6;background:#fffefa;border-radius:14px;padding:12px 6px;font-size:12px;color:#4b4d46;cursor:pointer;min-height:44px;transition:border-color .2s,transform .2s}
+.swatch i{width:34px;height:34px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.swatch:hover{transform:translateY(-1px);border-color:#879181}
+.swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink);color:var(--ink);font-weight:600}
+.matcher button:focus-visible,.matcher a:focus-visible,.match-popular a:focus-visible{outline:3px solid #3a62a8;outline-offset:2px}
+.matcher-hint{font-size:14px;color:var(--muted);border:1px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+.matcher-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 6px}
+.matcher-head h2{font-family:var(--display);font-size:28px;font-weight:500;letter-spacing:-.04em;margin:0}
+.matcher-share{display:flex;gap:8px;flex-wrap:wrap}
+.match-pair{border-top:1px solid var(--line);padding:26px 0 8px}
+.match-pair-head{display:flex;gap:18px;align-items:center;margin-bottom:14px}
+.match-pair-head h3{font-family:var(--display);font-size:24px;font-weight:500;letter-spacing:-.03em;margin:4px 0}
+.match-pair-head p{margin:0;font-size:13px;color:var(--muted);line-height:1.6}
+.outfit-preview{flex:none;display:grid;grid-template-rows:46px 54px;width:58px;gap:3px}
+.outfit-top,.outfit-bottom{display:block;border:1px solid rgba(0,0,0,.14)}
+.outfit-top{border-radius:14px 14px 4px 4px}
+.outfit-bottom{width:44px;justify-self:center;border-radius:3px 3px 8px 8px}
+.match-shop{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.match-shop .button{min-height:40px}
+.match-note{font-size:12px;color:#986c35;margin:0 0 12px}
+.match-popular{margin-top:50px;border-top:1px solid var(--line);padding-top:26px}
+.match-popular h2{font-family:var(--display);font-size:22px;font-weight:500;margin:0 0 14px}
+.match-popular div{display:flex;flex-wrap:wrap;gap:8px}
+.match-popular a{border:1px solid #dedfd6;border-radius:999px;padding:10px 15px;font-size:12px;color:#4b4d46;text-decoration:none}
+.match-popular a:hover{border-color:var(--ink);color:var(--ink)}
+@media (max-width:640px){.matcher-head h2{font-size:22px}.match-pair-head h3{font-size:20px}.swatch-grid{grid-template-columns:repeat(4,1fr)}}
+.store-row-filter{flex-wrap:wrap;overflow:visible;align-items:center;margin-top:10px}
+.filter-label{font-size:11px;color:var(--muted);margin-right:4px}
+.home-match .match-popular{margin:0 0 22px;border:0;padding:0}
+.nav-match{font-weight:600}

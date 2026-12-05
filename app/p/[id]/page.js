@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import ProductCard from '../../../components/ProductCard';
+import ProductCard, { ColourTile } from '../../../components/ProductCard';
 import ProductGallery from '../../../components/ProductGallery';
 import { formatPrice } from '../../../lib/api';
 import { backendGet } from '../../../lib/server';
@@ -19,8 +19,9 @@ export async function generateMetadata({ params }) {
   const product = await load(id);
   if (!product) return { title: 'Product not found', robots: { index: false } };
   const deal = product.originalPrice > product.price ? ` (${product.discountPercent}% off)` : '';
-  const title = `${product.name} – ${formatPrice(product.price)}${deal}`;
-  const description = `${product.name} by ${product.brand || product.storeName} for ${formatPrice(product.price)}${deal}. See how to style it and similar picks on PrimeFit.`;
+  const cost = product.priceHidden ? `on ${product.storeName}` : `for ${formatPrice(product.price)}${deal}`;
+  const title = product.priceHidden ? `${product.name} – ${product.storeName}` : `${product.name} – ${formatPrice(product.price)}${deal}`;
+  const description = `${product.name} by ${product.brand || product.storeName} ${cost}. See how to style it and similar picks on PrimeFit.`;
   return {
     title,
     description,
@@ -53,7 +54,8 @@ export default async function ProductPage({ params }) {
     brand: product.brand ? { '@type': 'Brand', name: product.brand } : undefined,
     category: product.category,
     color: product.colorName || undefined,
-    offers: {
+    // No offer for Amazon: its price isn't shown, so it can't be published to Google either.
+    offers: product.priceHidden ? undefined : {
       '@type': 'Offer',
       price: product.price,
       priceCurrency: 'INR',
@@ -68,20 +70,20 @@ export default async function ProductPage({ params }) {
     <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><Link href={`/discover?category=${encodeURIComponent(product.category)}`}>{cap(product.category)}</Link><span>/</span><span aria-current="page">{product.brand || product.storeName}</span></nav>
 
     <div className="product-hero">
-      <ProductGallery images={product.images?.length ? product.images : [product.image].filter(Boolean)} alt={product.name} />
+      <ProductGallery images={product.images?.length ? product.images : [product.image].filter(Boolean)} alt={product.name} fallback={<ColourTile product={product} store={product.storeName} />} />
 
       <div className="product-info">
         <p className="eyebrow"><span className="eyebrow-line" /> {(product.brand || product.storeName || '').toUpperCase()}</p>
         <h1>{product.name}</h1>
 
         <div className="product-page-price">
-          <strong>{formatPrice(product.price)}</strong>
+          {product.priceHidden ? <strong className="price-check">Check today's price on {product.storeName}</strong> : <strong>{formatPrice(product.price)}</strong>}
           {product.originalPrice > product.price && <><s>{formatPrice(product.originalPrice)}</s><span className="deal-chip">{product.discountPercent}% off · Save {formatPrice(product.originalPrice - product.price)}</span></>}
           {product.valueTag === 'Great price' && !(product.originalPrice > product.price) && <span className="deal-chip">Great price for its category</span>}
         </div>
 
         <ul className="trust-list">
-          <li>Sold and shipped by <strong>{product.storeName}</strong>, the official store</li>
+          <li>{product.priceHidden ? <>Sold on <strong>{product.storeName}</strong>, with its delivery and returns</> : <>Sold and shipped by <strong>{product.storeName}</strong>, the official store</>}</li>
           {product.qualityTag && <li>{product.qualityTag}{/^100%/.test(product.qualityTag) ? '' : ' fabric'}</li>}
           <li>Same price as buying direct. Returns handled by {product.storeName}</li>
         </ul>

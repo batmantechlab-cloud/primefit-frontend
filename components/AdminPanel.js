@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { API_ROUTES, PLATFORM_NAMES, apiRequest, formatPrice } from '../lib/api';
+import { API_ROUTES, COLOUR_HEX, PLATFORM_NAMES, apiRequest, formatPrice } from '../lib/api';
 import { useAuth } from './AuthProvider';
 
 function ResultNote({ result }) {
@@ -18,11 +18,12 @@ function ResultNote({ result }) {
 function AffiliateSettings({ onSaved }) {
   const [settings, setSettings] = useState(null);
   const [channelId, setChannelId] = useState('');
+  const [amazonTag, setAmazonTag] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    apiRequest(API_ROUTES.adminSettings).then((result) => { setSettings(result.affiliate); setChannelId(result.affiliate.channelId || ''); }).catch(() => {});
+    apiRequest(API_ROUTES.adminSettings).then((result) => { setSettings(result.affiliate); setChannelId(result.affiliate.channelId || ''); setAmazonTag(result.affiliate.amazonTag || ''); }).catch(() => {});
   }, []);
 
   async function save(patch) {
@@ -43,6 +44,11 @@ function AffiliateSettings({ onSaved }) {
       <input id="channel" className="text-input" inputMode="numeric" value={channelId} onChange={(e) => setChannelId(e.target.value)} placeholder="Cuelinks channel ID" />
       <button className="button button-dark" disabled={busy}>{busy ? 'Saving…' : 'Save channel'} <span>↗</span></button>
     </form>
+    <form className="admin-inline admin-inline-2" onSubmit={(e) => { e.preventDefault(); save({ amazonTag }); }}>
+      <label className="sr-only" htmlFor="amazon-tag">Amazon Associates tag</label>
+      <input id="amazon-tag" className="text-input" value={amazonTag} onChange={(e) => setAmazonTag(e.target.value)} placeholder="Amazon Associates tag, e.g. yourstore-21" />
+      <button className="button button-dark" disabled={busy}>{busy ? 'Saving…' : 'Save Amazon tag'} <span>↗</span></button>
+    </form>
     <label className="toggle-row">
       <input type="checkbox" checked={Boolean(settings.monetizedOnly)} onChange={(e) => save({ monetizedOnly: e.target.checked })} />
       <span className="toggle" />
@@ -54,6 +60,51 @@ function AffiliateSettings({ onSaved }) {
       <span>Hide stores whose affiliate link lands on their homepage instead of the product <em>(recommended: shoppers rarely buy if they lose the item)</em></span>
     </label>
     {message && <p className="form-note">{message}</p>}
+  </div>;
+}
+
+const AMAZON_TYPES = [['shirts', 'Shirt'], ['t-shirts', 'T-shirt'], ['polos', 'Polo'], ['trousers', 'Trousers / chinos'], ['jeans', 'Jeans'], ['shorts', 'Shorts'], ['kurtas', 'Kurta'], ['jackets', 'Jacket'], ['sweatshirts', 'Sweatshirt / hoodie'], ['footwear', 'Shoes']];
+const AMAZON_COLOURS = ['black', 'white', 'navy', 'blue', 'sky blue', 'grey', 'charcoal', 'beige', 'khaki', 'olive', 'brown', 'maroon', 'green', 'cream', 'pink', 'red', 'yellow'];
+const EMPTY_AMAZON = { url: '', name: '', brand: '', image: '', category: 'shirts', color: 'navy', price: '' };
+
+// Amazon blocks automated imports, so pieces are added one at a time from SiteStripe.
+function AmazonProductForm({ onSaved }) {
+  const [form, setForm] = useState(EMPTY_AMAZON);
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState(null);
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+
+  async function submit(event) {
+    event.preventDefault();
+    setBusy(true); setNote(null);
+    try {
+      const result = await apiRequest(API_ROUTES.adminAmazonProduct, { method: 'POST', body: JSON.stringify({ ...form, price: Number(form.price) }) });
+      setNote({ ok: `${result.created ? 'Added' : 'Updated'} ${form.name} (${result.asin}).` });
+      setForm({ ...EMPTY_AMAZON, category: form.category, color: form.color });
+      onSaved?.();
+    } catch (e) { setNote({ error: e.message }); } finally { setBusy(false); }
+  }
+
+  return <div className="admin-card">
+    <div className="admin-card-head"><h3>Add Amazon product</h3></div>
+    <p className="admin-help">Open the product on Amazon.in while signed in to Associates. In the <strong>SiteStripe</strong> bar at the top, click <em>Get link → Text</em> and copy the link (or copy the page address). <strong>Leave the image empty</strong>: until your account qualifies for Amazon's product API, shoppers see a colour tile (e.g. “Navy shirt”), which keeps you within Amazon's rules. Shoppers see “Check price on Amazon” instead of a price, as Amazon requires; the price you enter is only used for budget filters.</p>
+    <form className="admin-form" onSubmit={submit}>
+      <input className="text-input" value={form.url} onChange={set('url')} placeholder="Product link (amazon.in/... or amzn.to/...)" required />
+      <input className="text-input" value={form.name} onChange={set('name')} placeholder="Product name, e.g. Men Slim Fit Cotton Shirt" required />
+      <input className="text-input" value={form.image} onChange={set('image')} placeholder="Image link (optional, leave empty for now)" />
+      <div className="admin-inline admin-inline-2">
+        <select className="text-input" value={form.category} onChange={set('category')} aria-label="Type">{AMAZON_TYPES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select>
+        <select className="text-input" value={form.color} onChange={set('color')} aria-label="Colour">{AMAZON_COLOURS.map((colour) => <option key={colour} value={colour}>{colour[0].toUpperCase() + colour.slice(1)}</option>)}</select>
+      </div>
+      <div className="admin-inline admin-inline-2">
+        <input className="text-input" value={form.brand} onChange={set('brand')} placeholder="Brand (optional)" />
+        <input className="text-input" type="number" min="1" inputMode="numeric" value={form.price} onChange={set('price')} placeholder="Price today, roughly (₹)" required />
+      </div>
+      {form.image.startsWith('https://') && <img src={form.image} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: 8, background: COLOUR_HEX[form.color] }} />}
+      <button className="button button-dark" disabled={busy}>{busy ? 'Saving…' : 'Add to catalogue'} <span>↗</span></button>
+    </form>
+    {note?.ok && <p className="form-note" role="status">{note.ok} It shows on the site within a few minutes.</p>}
+    {note?.error && <p className="form-error" role="alert">{note.error}</p>}
   </div>;
 }
 
@@ -158,6 +209,8 @@ export default function AdminPanel() {
         <button className="button button-dark" disabled={Boolean(busy)}>{busy === 'feed' ? 'Importing…' : 'Import feed'} <span>↗</span></button>
       </form>}
     </div>
+
+    <AmazonProductForm onSaved={refresh} />
 
     <div className="admin-card">
       <div className="admin-list-head"><h3>Catalogue <span>{list.total.toLocaleString('en-IN')}</span></h3><input className="text-input" placeholder="Search products" value={listQuery} onChange={(e) => setListQuery(e.target.value)} /></div>

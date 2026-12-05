@@ -91,6 +91,7 @@ export default function AuthPanel() {
           </button>
         </label>
         {mode === "register" && <span className="field-help">Use at least 8 characters.</span>}
+        {mode === "login" && <Link className="field-help forgot-link" href="/forgot-password">Forgot password?</Link>}
         <button className="button button-dark auth-submit" disabled={busy}>
           {busy ? <span className="button-spinner" /> : mode === "login" ? "Sign in" : "Create my account"} <span>↗</span>
         </button>

@@ -1,4 +1,5 @@
 import { GUIDES } from '../lib/guides';
+import { allMatchSlugs } from '../lib/matching';
 import { siteUrl } from '../lib/site';
 import { backendGet } from '../lib/server';
 import { getCollections } from '../lib/collections';
@@ -15,6 +16,8 @@ export default async function sitemap() {
     { path: '/discover', priority: 0.9, changeFrequency: 'daily' },
     { path: '/my-style', priority: 0.9, changeFrequency: 'monthly' },
     { path: '/shop', priority: 0.9, changeFrequency: 'daily' },
+    { path: '/match', priority: 0.9, changeFrequency: 'weekly' },
+    ...allMatchSlugs().map((slug) => ({ path: `/match/${slug}`, priority: 0.8, changeFrequency: 'weekly' })),
     { path: '/style-guide', priority: 0.9, changeFrequency: 'weekly' },
     ...GUIDES.map((guide) => ({ path: `/style-guide/${guide.slug}`, priority: 0.8, changeFrequency: 'monthly' })),
     { path: '/about', priority: 0.5, changeFrequency: 'monthly' },

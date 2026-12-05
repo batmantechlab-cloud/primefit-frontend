@@ -2,7 +2,7 @@ import { siteUrl } from '../lib/site';
 
 // Search engines and AI assistants are explicitly welcome, so PrimeFit's guides
 // can be found, cited and recommended. Private areas stay out of every index.
-const PRIVATE = ['/admin', '/login', '/api/'];
+const PRIVATE = ['/admin', '/login', '/forgot-password', '/reset-password', '/api/'];
 const AI_CRAWLERS = [
   'GPTBot', 'OAI-SearchBot', 'ChatGPT-User',
   'ClaudeBot', 'Claude-SearchBot', 'Claude-User',
